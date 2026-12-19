@@ -1,0 +1,128 @@
+@startuml deployment-diagram
+title Africa Delivery — Deployment Diagram (MVP)
+
+skinparam node {
+  BackgroundColor #F8F9FA
+  BorderColor #495057
+}
+skinparam database {
+  BackgroundColor #FFF3CD
+  BorderColor #856404
+}
+skinparam artifact {
+  BackgroundColor #D1E7DD
+  BorderColor #0F5132
+}
+
+node "Nigeria — Local Tier III (Lagos)" as NG {
+  node "NG Compute" as NG_Compute {
+    artifact "NG PII Service" as NG_PII
+    artifact "NG API (in-country)" as NG_API
+  }
+  database "NG PostgreSQL" as NG_DB
+  node "NG KMS" as NG_KMS
+  note bottom of NG_DB : In-country PII\nCMEK\nNo cross-border replication
+}
+
+node "AWS af-south-1 (Cape Town)" as AF {
+  node "AZ-A" as AZA {
+    artifact "API Gateway" as GW
+    artifact "Catalog" as CAT
+    artifact "Ordering" as ORD
+    artifact "Payments" as PAY
+    artifact "Notifications" as NOT
+    artifact "Seller" as SEL
+    artifact "Identity" as ID
+  }
+  node "AZ-B" as AZB {
+    artifact "API Gateway (replica)" as GW2
+    artifact "Catalog (replica)" as CAT2
+    artifact "Ordering (replica)" as ORD2
+    artifact "Payments (replica)" as PAY2
+  }
+  node "AZ-C" as AZC {
+    artifact "Observability" as OBS
+  }
+  database "Core PostgreSQL" as PG
+  database "Redis" as REDIS
+  node "Managed Queue" as QUEUE
+}
+
+node "Kenya — Serving Copy" as KE {
+  database "KE Serving Copy" as KE_DB
+  artifact "KE Sync Agent" as KE_SYNC
+}
+
+cloud "CDN / Edge" as CDN {
+  artifact "CDN PoP" as POP
+}
+
+cloud "External Partners" as EXT {
+  artifact "M-Pesa" as MPESA
+  artifact "Flutterwave" as FLW
+  artifact "Paystack" as PSK
+  artifact "Sendbox" as SBX
+  artifact "Sendy" as SDY
+  artifact "SMS Gateway" as SMS
+  artifact "WhatsApp API" as WA
+}
+
+NG_PII --> NG_DB : SQL
+NG_PII --> NG_KMS : keys
+NG_API --> NG_PII : in-country
+
+GW --> CAT
+GW --> ORD
+GW --> PAY
+GW --> NOT
+GW --> SEL
+GW --> ID
+
+CAT --> PG
+ORD --> PG
+PAY --> PG
+SEL --> PG
+ID --> PG
+CAT --> REDIS
+ID --> REDIS
+ORD --> QUEUE
+PAY --> QUEUE
+NOT --> QUEUE
+
+PAY --> MPESA : REST
+PAY --> FLW : REST
+PAY --> PSK : REST
+ORD --> SBX : REST
+ORD --> SDY : REST
+NOT --> SMS : REST
+NOT --> WA : REST
+
+GW --> NG_API : NG PII routing
+GW --> KE_DB : KE PII routing
+
+KE_SYNC --> KE_DB : sync
+KE_SYNC --> PG : non-PII sync
+
+CAT --> OBS : OTLP
+PAY --> OBS : OTLP
+ORD --> OBS : OTLP
+NOT --> OBS : OTLP
+
+note right of NG
+  NDPR/NDPA + NCP2025
+  In-country hosting
+  No Frankfurt for NG PII
+end note
+
+note right of KE
+  Kenya DPA 2019
+  Serving copy
+  48/72h breach notification
+end note
+
+note right of AF
+  POPIA s72 gateway
+  SA PII in-country
+  Multi-AZ; warm standby
+end note
+@enduml

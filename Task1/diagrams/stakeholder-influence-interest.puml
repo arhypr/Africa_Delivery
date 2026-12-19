@@ -1,0 +1,44 @@
+@startuml stakeholder-influence-interest
+title Africa Delivery — Stakeholder Influence / Interest
+
+skinparam backgroundColor #FFFFFF
+skinparam rectangle {
+  BackgroundColor #F8F9FA
+  BorderColor #495057
+  FontSize 12
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #ADB5BD
+  FontSize 12
+}
+
+package "HIGH INFLUENCE / HIGH INTEREST — Manage closely" as HH {
+  rectangle "K. Orlov — Investor (1)" as Orlov
+  rectangle "A. Weber — CFO (2)" as Weber
+  rectangle "M. Lefevre — CEO (3)" as Lefevre
+  rectangle "R. Menon — CTO (4)" as Menon
+  rectangle "A. Nwosu / Regulators (5)" as Reg
+}
+
+package "HIGH INFLUENCE / LOW INTEREST — Keep satisfied" as HL {
+  rectangle "Payment & logistics partners (10)" as Partners
+  rectangle "Cloud providers (12)" as Cloud
+}
+
+package "LOW INFLUENCE / HIGH INTEREST — Keep informed" as LH {
+  rectangle "S. Almeida — Marketing (6)" as Sofia
+  rectangle "Solution Architect (7)" as Architect
+  rectangle "Buyers (8)" as Buyers
+  rectangle "Sellers (9)" as Sellers
+}
+
+package "LOW INFLUENCE / LOW INTEREST — Monitor" as LL {
+  rectangle "T. Bradley — former PM (11)" as Tom
+}
+
+HH -[hidden]right-> HL
+HH -[hidden]down-> LH
+HL -[hidden]down-> LL
+LH -[hidden]right-> LL
+@enduml

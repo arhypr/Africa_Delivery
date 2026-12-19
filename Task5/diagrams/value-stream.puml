@@ -1,0 +1,81 @@
+@startuml value-stream
+title Africa Delivery — Value Stream & Capabilities
+
+skinparam backgroundColor #FFFFFF
+skinparam rectangle {
+  BackgroundColor #F8F9FA
+  BorderColor #495057
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #ADB5BD
+}
+
+actor "Buyer" as B
+actor "Seller" as S
+
+package "Value Stream — Buyer Journey" {
+  rectangle "1. Discover" as VS1
+  rectangle "2. Browse & Search" as VS2
+  rectangle "3. Add to Cart" as VS3
+  rectangle "4. Checkout" as VS4
+  rectangle "5. Pay" as VS5
+  rectangle "6. Fulfill & Deliver" as VS6
+  rectangle "7. Receive & Confirm" as VS7
+  rectangle "8. Support & Return\n(post-MVP)" as VS8
+}
+
+package "Capabilities (MVP)" {
+  rectangle "C1.1 Product mgmt\nC1.2 Search\nC1.3 Product detail" as C1
+  rectangle "C2.1 Cart" as C2
+  rectangle "C2.2 Checkout\nC2.3 Order lifecycle" as C3
+  rectangle "C3.1 Payment collection\nC3.3 Seller payouts\nC3.4 Reconciliation" as C4
+  rectangle "C4.1 Logistics integration\nC2.5 Track & trace" as C5
+  rectangle "C6.1 SMS\nC6.2 WhatsApp\nC6.3 Push" as C6
+  rectangle "C5.1 Seller onboarding\nC5.2 WhatsApp onboarding\nC9.4 Verification" as C7
+  rectangle "C7.1 Auth\nC7.2 Profile\nC7.3 Consent" as C8
+  rectangle "C8.1 Executive dashboard" as C9
+  rectangle "C10.1 Data residency\nC10.3 Audit\nC11.x Platform" as C10
+}
+
+package "Capabilities (post-MVP)" {
+  rectangle "C2.4 Returns\nC2.6 Live courier map\nC5.3 USSD onboarding\nC5.4 Seller dashboard" as P1
+  rectangle "C6.4 USSD/SMS order\nC9.3 Fraud detection\nC1.4 AI recommendations" as P2
+  rectangle "C3.5 BNPL\nC3.6 Wallet\nC3.7 Crypto loyalty\nC2.x B2B\nLive-stream" as P3
+}
+
+B --> VS1
+B --> VS2
+B --> VS3
+B --> VS4
+B --> VS5
+B --> VS6
+B --> VS7
+B --> VS8
+S --> VS1
+
+VS1 --> C1
+VS2 --> C1
+VS3 --> C2
+VS4 --> C3
+VS5 --> C4
+VS6 --> C5
+VS7 --> C6
+VS8 --> P1
+
+C1 --> C8
+C2 --> C8
+C3 --> C8
+C4 --> C8
+C5 --> C8
+C6 --> C8
+C7 --> C8
+C8 --> C10
+C9 --> C10
+
+C1 -[hidden]-> C7
+C2 -[hidden]-> C8
+C3 -[hidden]-> C9
+C4 -[hidden]-> C10
+
+@enduml

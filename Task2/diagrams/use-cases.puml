@@ -1,0 +1,66 @@
+@startuml use-cases
+left to right direction
+title Africa Delivery — Use Case Diagram (MVP)
+
+actor "Buyer" as B
+actor "Seller" as S
+actor "Admin / Operations" as A
+actor "CEO / Investor" as E
+actor "Payment Provider" as P
+actor "Logistics Partner" as L
+
+rectangle "Africa Delivery Marketplace — MVP" {
+  usecase "Зарегистрироваться / войти" as UC01
+  usecase "Просматривать каталог / искать" as UC02
+  usecase "Открыть карточку товара" as UC03
+  usecase "Добавить в корзину" as UC04
+  usecase "Оформить заказ" as UC05
+  usecase "Оплатить через M-Pesa" as UC05a
+  usecase "Оплатить через Flutterwave" as UC05b
+  usecase "Оплатить через Paystack" as UC05c
+  usecase "Отследить заказ" as UC06
+  usecase "Получить уведомление (SMS / push / WhatsApp)" as UC07
+  usecase "Онбординг продавца" as UC08
+  usecase "Онбординг через WhatsApp" as UC08a
+  usecase "Онбординг через USSD" as UC08b
+  usecase "Управлять товарами" as UC09
+  usecase "Просматривать заказы" as UC10
+  usecase "Получить выплату" as UC11
+  usecase "Модерировать каталог" as UC12
+  usecase "Разрешать споры" as UC13
+  usecase "Смотреть executive dashboard" as UC14
+}
+
+B --> UC01
+B --> UC02
+B --> UC03
+B --> UC04
+B --> UC05
+B --> UC06
+B --> UC07
+
+UC05 ..> UC05a : <<include>>
+UC05 ..> UC05b : <<include>>
+UC05 ..> UC05c : <<include>>
+
+S --> UC08
+S --> UC09
+S --> UC10
+S --> UC11
+UC08 ..> UC08a : <<extend>>
+UC08 ..> UC08b : <<extend>>
+
+A --> UC12
+A --> UC13
+E --> UC14
+
+UC05a --> P : M-Pesa
+UC05b --> P : Flutterwave
+UC05c --> P : Paystack
+UC06 --> L : Sendbox / Sendy
+UC09 --> L : Sendbox / Sendy
+
+UC05 ..> UC07 : <<include>>
+UC10 ..> UC07 : <<include>>
+
+@enduml
