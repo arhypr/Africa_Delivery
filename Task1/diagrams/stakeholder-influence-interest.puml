@@ -22,19 +22,19 @@ package "HIGH INFLUENCE / HIGH INTEREST — Manage closely" as HH {
 }
 
 package "HIGH INFLUENCE / LOW INTEREST — Keep satisfied" as HL {
-  rectangle "Payment & logistics partners (9)" as Partners
+  rectangle "Payment & logistics partners (10)" as Partners
   rectangle "Cloud providers (12)" as Cloud
 }
 
 package "LOW INFLUENCE / HIGH INTEREST — Keep informed" as LH {
   rectangle "S. Almeida — Marketing (6)" as Sofia
   rectangle "Solution Architect (7)" as Architect
-  rectangle "Buyers (7)" as Buyers
-  rectangle "Sellers (8)" as Sellers
+  rectangle "Buyers (8)" as Buyers
+  rectangle "Sellers (9)" as Sellers
 }
 
 package "LOW INFLUENCE / LOW INTEREST — Monitor" as LL {
-  rectangle "T. Bradley — former PM (10)" as Tom
+  rectangle "T. Bradley — former PM (11)" as Tom
 }
 
 HH -[hidden]right-> HL

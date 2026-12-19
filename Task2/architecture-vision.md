@@ -76,18 +76,19 @@ ADR-001.
 
 ## 5. Key decisions & rationale
 
-| Решение                         | Rationale                                                                     | ADR              |
-|---------------------------------|-------------------------------------------------------------------------------|------------------|
-| Modular Monolith                | 8 недель, $4,0k/мес, 6 человек; TCO в 3 раза ниже микросервисов; late binding | ADR-001          |
-| Go                              | Позиция CTO; единый язык; производительность; команда                         | ADR-001          |
-| PostgreSQL, не Oracle           | CFO: enterprise-лицензии — отказ; PostgreSQL managed в пределах $5k           | ADR-001          |
-| Managed services в пределах $5k | Баланс CTO (cloud native) и CFO (бюджет); меньше SRE                          | ADR-001          |
-| Один регион + warm standby      | MVP; 99,9%–99,95%; multi-region — post-MVP                                    | ADR-001, ADR-002 |
-| Партнёрские платежи             | Юрист: лицензия в срок нереалистична; anti-corruption layer                   | ADR-003          |
-| Партнёрская логистика           | Своя логистика — 6 мес/4 инженера; MVP — 8 недель; anti-corruption layer      | ADR-004          |
-| Data residency by jurisdiction  | NDPR/POPIA/KICA; инвестор: данные в стране; Франкфурт — только fallback       | ADR-002, ADR-005 |
-| Consent by design               | POPIA/NDPR; купленная SMS-база 410k — риск                                    | ADR-005          |
-| Late binding                    | Триггеры пересмотра: 500k пользователей, 2M заказов/квартал, команда >10      | ADR-001          |
+| Решение                               | Rationale                                                                     | ADR              |
+|---------------------------------------|-------------------------------------------------------------------------------|------------------|
+| Modular Monolith                      | 8 недель, $4,0k/мес, 6 человек; TCO в 3 раза ниже микросервисов; late binding | ADR-001          |
+| Go                                    | Позиция CTO; единый язык; производительность; команда                         | ADR-001          |
+| PostgreSQL, не Oracle                 | CFO: enterprise-лицензии — отказ; PostgreSQL managed в пределах $5k           | ADR-001          |
+| Managed services в пределах $5k       | Баланс CTO (cloud native) и CFO (бюджет); меньше SRE                          | ADR-001          |
+| Один регион + warm standby            | MVP; 99,9%–99,95%; multi-region — post-MVP                                    | ADR-001          |
+| Партнёрские платежи                   | Юрист: лицензия в срок нереалистична; anti-corruption layer                   | ADR-001, ADR-004 |
+| Партнёрская логистика                 | Своя логистика — 6 мес/4 инженера; MVP — 8 недель; anti-corruption layer      | ADR-001          |
+| Data residency by jurisdiction        | NDPR/POPIA/KICA; инвестор: данные в стране; Франкфурт — только fallback       | ADR-003          |
+| Consent by design                     | POPIA/NDPR; купленная SMS-база 410k — риск                                    | ADR-003          |
+| Кеширование: CDN → Redis → in-process | p95 < 2 сек до первого товара; TTL и инвалидация                              | ADR-002          |
+| Late binding                          | Триггеры пересмотра: 500k пользователей, 2M заказов/квартал, команда >10      | ADR-001          |
 
 ## 6. Constraints & assumptions
 
