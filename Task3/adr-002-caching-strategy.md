@@ -3,7 +3,14 @@
 - **Status:** Accepted
 - **Date:** 2026-08-19
 - **Deciders:** Solution Architect (author), CTO (consulted), CFO (budget), CEO (product)
-- **Related:** Task2 `adr-001-architecture-style.md`, `nfr-registry.md`, `fmea.md`, `observability.md`
+- **Related:**
+    - Task1 [`contradictions.md`](./../Task1/contradictions.md): **C-05** (managed vs self-hosted), **C-10**
+      (маркетинговое обещание «< 2 сек до первого товара» vs MVP scope)
+    - Task2 [`adr-001-architecture-style.md`](./../Task2/adr-001-architecture-style.md)
+    - [`nfr-registry.md`](./nfr-registry.md): **NFR-04**, **NFR-05**, **NFR-34**
+    - [`fmea.md`](./fmea.md): **F-02** (Redis / кеш), **F-14** (инвалидация)
+    - [`observability.md`](./observability.md)
+    - Артефакт 2 (2 сек до первого товара), Артефакт 6 ($5k/мес)
 
 ## Context
 

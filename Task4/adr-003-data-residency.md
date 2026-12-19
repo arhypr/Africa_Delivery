@@ -4,8 +4,26 @@
 - **Date:** 2026-08-26
 - **Deciders:** Solution Architect (author), CTO (consulted), CFO (budget), CEO (product), external counsel (consulted,
   preliminary)
-- **Related:** Task1 `contradictions.md` (C-07, C-08), Task2 `adr-001-architecture-style.md`, `regulatory-analysis.md`,
-  `data-residency-map.md`, `cloud-regions-comparison.md`
+- **Related:**
+    - Task1 [`contradictions.md`](./../Task1/contradictions.md): **C-07** (инвестор: «данные в стране» vs Data Residency
+      Map: Франкфурт для NG financial data), **C-08** (маркетинг: SMS по купленной базе 410k vs POPIA s69 / NDPA)
+    - Task1 [`open-questions.md`](./../Task1/open-questions.md): **Q-04** (юрист: residency, consent, retention —
+      заключение через 4–6 недель)
+    - Task2 [`adr-001-architecture-style.md`](./../Task2/adr-001-architecture-style.md) (модульный монолит;
+      anti-corruption layer; один регион + warm standby)
+    - [`regulatory-analysis.md`](./regulatory-analysis.md) (что известно точно / что предположение по NG, KE, SA)
+    - [`data-residency-map.md`](./data-residency-map.md) (категория → страна → хранение → обработка → основание → мера)
+    - [`cloud-regions-comparison.md`](./cloud-regions-comparison.md) (AWS af-south-1, GCP africa-south1, Azure SA North,
+      локальный NG Tier III)
+    - [`reversibility-plan.md`](./reversibility-plan.md) (что делаем сейчас vs что пересматриваем через 4–6 недель;
+      триггеры и стоимость изменения)
+    - Task3 [`nfr-registry.md`](./../Task3/nfr-registry.md): **NFR-17** (NDPR in-country), **NFR-18** (POPIA consent),
+      **NFR-19** (KICA/DPA breach 48/72 ч)
+    - Task3 [`fmea.md`](./../Task3/fmea.md): **F-11** (потеря региона), **F-14** (кеш-инвалидация), **F-01** (БД
+      primary)
+    - Артефакт 3 (legal letter: NDPR/POPIA/KICA, «не финализировать архитектуру»), Артефакт 1/7 (инвестор: «данные в
+      стране», «звонок министра»), Артефакт 6 (CFO: $5k/мес)
+    - `Data_Residency_Map_RU.md` (шаблон; гипотеза, не юридическое заключение)
 
 ## Context
 
