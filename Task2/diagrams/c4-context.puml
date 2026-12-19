@@ -1,0 +1,56 @@
+@startuml c4-context
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title Africa Delivery — C4 Context Diagram (MVP)
+
+Person(buyer, "Buyer", "Городской и сельский покупатель в Нигерии, Кении, ЮАР. Mobile-first, 3G/4G, часть — только USSD/SMS.")
+Person(seller, "Seller", "МСП-продавец. Онбординг через WhatsApp, USSD или веб.")
+Person(admin, "Admin / Operations", "Бэк-офис: модерация каталога, KYC продавцов, споры, возвраты.")
+Person(exec, "CEO / Investor", "Смотрит executive dashboard, KPI, live-метрики запуска.")
+
+System(marketplace, "Africa Delivery Marketplace", "Мультикатегорийный маркетплейс: каталог, заказы, платежи, оркестрация доставки, онбординг продавцов, уведомления, аналитика.")
+
+System_Ext(mpesa, "M-Pesa", "Мобильные деньги, Кения.")
+System_Ext(flutterwave, "Flutterwave", "Платёжный агрегатор: Нигерия, Кения, ЮАР.")
+System_Ext(paystack, "Paystack", "Платёжный агрегатор: Нигерия.")
+System_Ext(sendbox, "Sendbox", "Логистический API, Нигерия.")
+System_Ext(sendy, "Sendy", "Логистический API, Кения.")
+System_Ext(whatsapp, "WhatsApp Business API", "Онбординг продавцов, уведомления.")
+System_Ext(sms, "SMS / USSD Gateway", "SMS-уведомления, USSD-заказы.")
+System_Ext(push, "Push (APNs / FCM)", "Push-уведомления в мобильном приложении.")
+System_Ext(cloud, "Cloud Provider", "AWS / GCP / Azure / on-prem; data residency in-country.")
+System_Ext(appstores, "App Store / Google Play", "Дистрибуция мобильного приложения, deep links.")
+System_Ext(cdn, "CDN", "Статика, изображения товаров.")
+System_Ext(observability, "Observability Stack", "OpenTelemetry, Prometheus, Grafana, Loki.")
+System_Ext(regulators, "Regulators", "NDPR (Нигерия), POPIA (ЮАР), KICA/DPA (Кения).")
+
+Rel(buyer, appstores, "Устанавливает приложение", "HTTPS")
+Rel(buyer, cdn, "Загружает изображения", "HTTPS")
+Rel(buyer, marketplace, "Просматривает, заказывает, платит, отслеживает", "HTTPS / JSON")
+Rel(buyer, sms, "Получает SMS / отправляет USSD-заказ", "SMS / USSD")
+Rel(buyer, push, "Получает push", "APNs / FCM")
+
+Rel(seller, whatsapp, "Онбординг, управление товарами", "WhatsApp Business API")
+Rel(seller, sms, "USSD-онбординг / заказы", "USSD / SMS")
+Rel(seller, marketplace, "Использует seller web/mini-app", "HTTPS / JSON")
+
+Rel(admin, marketplace, "Модерирует, разрешает споры", "HTTPS")
+Rel(exec, marketplace, "Смотрит dashboard", "HTTPS")
+
+Rel(marketplace, mpesa, "Собирает платёж", "REST / STK push")
+Rel(marketplace, flutterwave, "Собирает платёж", "REST")
+Rel(marketplace, paystack, "Собирает платёж", "REST")
+Rel(marketplace, sendbox, "Создаёт отправление, отслеживает", "REST")
+Rel(marketplace, sendy, "Создаёт отправление, отслеживает", "REST")
+Rel(marketplace, whatsapp, "Отправляет уведомления, онбординг", "REST")
+Rel(marketplace, sms, "Отправляет SMS, принимает USSD", "REST")
+Rel(marketplace, push, "Отправляет push", "REST")
+Rel(marketplace, cloud, "Работает на", "IaaS / PaaS")
+Rel(marketplace, cdn, "Отдаёт ассеты через", "HTTPS")
+Rel(marketplace, observability, "Эмитит телеметрию", "OTLP")
+Rel(regulators, marketplace, "Регулирует", "NDPR / POPIA / KICA")
+Rel(exec, regulators, "Отчитывается")
+
+Lay_Right(buyer, marketplace)
+Lay_Down(regulators, marketplace)
+@enduml
