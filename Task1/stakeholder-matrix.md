@@ -1,6 +1,6 @@
 # Stakeholder Matrix — Africa Delivery
 
-> Task 1. Источники: Артефакты 1–8, `info.txt`, `Data_Residency_Map_RU.md`, шаблон TCO.
+> Task 1. Источники: Артефакты 1–8, `Materials-for-the-project-work.txt`, `Data_Residency_Map_RU.md`, шаблон TCO.
 > **Приоритет в конфликте** — это очередность принятия решения, а не «важность» стейкхолдера. 1 — решающий голос; чем
 > больше номер, тем ниже приоритет.
 

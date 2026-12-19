@@ -1,0 +1,97 @@
+@startuml c4-container
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Africa Delivery — C4 Container Diagram (MVP, grouped by deployment region)
+
+Person(buyer, "Buyer", "Покупатель (NG/KE/SA)")
+Person(seller, "Seller", "Продавец")
+Person(admin, "Admin", "Бэк-офис")
+Person(exec, "CEO / Investor", "Dashboard")
+
+System_Boundary(ng_region, "Nigeria — Local Tier III (in-country PII)") {
+  Container(ng_api, "NG PII Service", "Go", "Хранение и обработка нигерийских PII; payment-adjacent; in-country only")
+  Container(ng_db, "NG PostgreSQL", "PostgreSQL", "Нигерийские PII; CMEK; in-country")
+  Container(ng_kms, "NG KMS", "KMS", "Ключи для NG PII; in-country")
+}
+
+System_Boundary(af_region, "AWS af-south-1 (Cape Town) — Primary Compute") {
+  Container(api_gw, "API Gateway", "Managed", "Маршрутизация, rate limiting")
+  Container(catalog, "Catalog Service", "Go", "Каталог, поиск, карточки")
+  Container(ordering, "Ordering Service", "Go", "Заказы, статусы")
+  Container(payments, "Payments Service", "Go", "Оркестрация платежей; партнёры")
+  Container(notifications, "Notifications Service", "Go", "SMS, WhatsApp, push")
+  Container(seller_svc, "Seller Service", "Go", "Онбординг, кабинет")
+  Container(identity, "Identity Service", "Go", "Аутентификация, consent")
+  ContainerDb(pg_core, "Core PostgreSQL", "PostgreSQL", "Non-PII, SA PII, агрегаты; multi-AZ")
+  Container(redis, "Redis", "Redis", "Кеш, сессии, rate limit")
+  Container(queue, "Managed Queue", "SQS/RabbitMQ", "Асинхронные операции")
+  Container(otel, "OTel Collector", "OTel", "Телеметрия")
+}
+
+System_Boundary(ke_region, "Kenya — Serving Copy") {
+  Container(ke_copy, "KE Serving Copy", "PostgreSQL", "Serving copy кенийских PII; синхронизация с af-south-1")
+}
+
+System_Boundary(cdn_edge, "CDN / Edge") {
+  Container(cdn, "CDN", "CDN", "Изображения, статика")
+}
+
+System_Ext(mpesa, "M-Pesa", "Платежи")
+System_Ext(flutter, "Flutterwave", "Платежи")
+System_Ext(paystack, "Paystack", "Платежи")
+System_Ext(sendbox, "Sendbox", "Логистика NG")
+System_Ext(sendy, "Sendy", "Логистика KE")
+System_Ext(sms, "SMS / USSD Gateway", "SMS/USSD")
+System_Ext(whatsapp, "WhatsApp Business API", "WhatsApp")
+System_Ext(push, "APNs / FCM", "Push")
+
+Rel(buyer, cdn, "Изображения", "HTTPS")
+Rel(buyer, api_gw, "API", "HTTPS")
+Rel(seller, api_gw, "API", "HTTPS")
+Rel(admin, api_gw, "API", "HTTPS")
+Rel(exec, api_gw, "Dashboard", "HTTPS")
+
+Rel(api_gw, catalog, "HTTP")
+Rel(api_gw, ordering, "HTTP")
+Rel(api_gw, payments, "HTTP")
+Rel(api_gw, notifications, "HTTP")
+Rel(api_gw, seller_svc, "HTTP")
+Rel(api_gw, identity, "HTTP")
+
+Rel(catalog, redis, "Cache", "Redis")
+Rel(catalog, pg_core, "Read/Write", "SQL")
+Rel(ordering, pg_core, "Read/Write", "SQL")
+Rel(ordering, queue, "Async", "Queue")
+Rel(payments, pg_core, "Read/Write", "SQL")
+Rel(payments, queue, "Async", "Queue")
+Rel(notifications, queue, "Consume", "Queue")
+Rel(seller_svc, pg_core, "Read/Write", "SQL")
+Rel(identity, pg_core, "Read/Write", "SQL")
+Rel(identity, redis, "Session", "Redis")
+
+Rel(payments, mpesa, "Collect", "REST")
+Rel(payments, flutter, "Collect", "REST")
+Rel(payments, paystack, "Collect", "REST")
+Rel(ordering, sendbox, "Create shipment", "REST")
+Rel(ordering, sendy, "Create shipment", "REST")
+Rel(notifications, sms, "Send", "REST")
+Rel(notifications, whatsapp, "Send", "REST")
+Rel(notifications, push, "Send", "REST")
+
+Rel(ng_api, ng_db, "Read/Write", "SQL")
+Rel(ng_api, ng_kms, "Keys", "KMS")
+Rel(api_gw, ng_api, "NG PII routing", "HTTPS")
+Rel(ng_api, pg_core, "Aggregates only", "SQL")
+
+Rel(ke_copy, pg_core, "Sync non-PII", "Replication")
+Rel(api_gw, ke_copy, "KE PII routing", "HTTPS")
+
+Rel(catalog, otel, "Telemetry", "OTLP")
+Rel(payments, otel, "Telemetry", "OTLP")
+Rel(ordering, otel, "Telemetry", "OTLP")
+Rel(notifications, otel, "Telemetry", "OTLP")
+
+Lay_Right(buyer, api_gw)
+Lay_Down(ng_region, af_region)
+Lay_Down(af_region, ke_region)
+@enduml
