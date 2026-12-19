@@ -1,0 +1,70 @@
+@startuml observability-architecture
+title Africa Delivery — Observability Architecture
+
+skinparam componentStyle rectangle
+skinparam backgroundColor #FFFFFF
+
+package "Services" {
+  [Catalog] as Catalog
+  [Payments] as Payments
+  [Notifications] as Notifications
+  [Ordering] as Ordering
+  [Seller] as Seller
+  [Identity] as Identity
+}
+
+package "Instrumentation" {
+  [OpenTelemetry SDK] as OTelSDK
+  [OTel Collector] as Collector
+}
+
+package "Storage & Analysis" {
+  [Prometheus] as Prom
+  [Loki] as Loki
+  [Tempo / Jaeger] as Tempo
+  [Alertmanager] as Alert
+}
+
+package "Visualization" {
+  [Grafana] as Grafana
+  [Synthetic Checks] as Synthetic
+}
+
+package "External" {
+  [M-Pesa] as Mpesa
+  [Flutterwave] as Flutter
+  [Paystack] as Paystack
+  [Sendbox / Sendy] as Logistics
+  [SMS Gateway] as SMS
+  [WhatsApp API] as WhatsApp
+}
+
+Catalog --> OTelSDK
+Payments --> OTelSDK
+Notifications --> OTelSDK
+Ordering --> OTelSDK
+Seller --> OTelSDK
+Identity --> OTelSDK
+
+OTelSDK --> Collector : OTLP
+
+Collector --> Prom : metrics
+Collector --> Loki : logs
+Collector --> Tempo : traces
+
+Prom --> Alert : alert rules
+Alert --> Grafana : notifications
+Prom --> Grafana : queries
+Loki --> Grafana : queries
+Tempo --> Grafana : queries
+
+Synthetic --> Prom : availability probes
+
+Payments --> Mpesa : traces / metrics
+Payments --> Flutter : traces / metrics
+Payments --> Paystack : traces / metrics
+Ordering --> Logistics : traces / metrics
+Notifications --> SMS : traces / metrics
+Notifications --> WhatsApp : traces / metrics
+
+@enduml

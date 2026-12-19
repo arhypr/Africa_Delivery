@@ -1,0 +1,71 @@
+@startuml caching-strategy
+title Africa Delivery — Multi-layer Caching Strategy
+
+skinparam componentStyle rectangle
+skinparam backgroundColor #FFFFFF
+
+actor "Buyer" as Buyer
+actor "Seller" as Seller
+
+package "Edge" {
+  [CDN] as CDN
+}
+
+package "Application" {
+  [API Gateway] as GW
+  [Catalog Service] as Catalog
+  [Payments Service] as Payments
+  [Notifications Service] as Notifications
+  [In-process Cache] as LocalCache
+}
+
+package "Shared Cache" {
+  [Redis] as Redis
+}
+
+package "Data" {
+  [PostgreSQL] as DB
+  [Object Storage] as S3
+}
+
+Buyer --> CDN : images / static
+Buyer --> GW : API
+Seller --> GW : API
+
+GW --> Catalog
+GW --> Payments
+GW --> Notifications
+
+Catalog --> LocalCache : categories / config
+Catalog --> Redis : product / search / price
+Catalog --> DB : cache miss
+Catalog --> S3 : images (origin)
+
+Payments --> Redis : rate limit / idempotency
+Payments --> DB : transactions
+
+Notifications --> Redis : queue / rate limit
+Notifications --> DB : status
+
+CDN --> S3 : origin fetch
+
+note right of CDN
+  TTL 30 days (images)
+  Versioned URLs
+end note
+
+note right of Redis
+  TTL by data type:
+  product 5m
+  search 60s
+  price 30s
+  session 30m
+  invalidation: event + TTL fallback
+end note
+
+note right of LocalCache
+  TTL 5m
+  event-driven invalidation
+end note
+
+@enduml
